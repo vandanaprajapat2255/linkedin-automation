@@ -1,0 +1,79 @@
+# Usage: copy your private settings file to ./.env, then: docker compose up -d --build
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: liai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup.mjs and copy the settings file to .env}
+      POSTGRES_DB: liai
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U liai"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://liai:${POSTGRES_PASSWORD}@db:5432/liai
+      HOST: 0.0.0.0
+      APP_HOME: /data
+    volumes: [app-data:/data]
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Imports the credential and workflows once, on first start.
+  n8n-init:
+    image: docker.n8n.io/n8nio/n8n:1.123.113
+    env_file: .env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        [ -f /home/node/.n8n/.imported ] && exit 0
+        printf '[{"id":"platformToken","name":"Platform service token","type":"httpHeaderAuth","data":{"name":"X-Service-Token","value":"%s"}}]' "$$SERVICE_TOKEN" > /tmp/cred.json
+        n8n import:credentials --input=/tmp/cred.json
+        n8n import:workflow --separate --input=/workflows
+        touch /home/node/.n8n/.imported
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows-docker:/workflows:ro
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:1.123.113
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: ${TIMEZONE:-Asia/Kolkata}
+      TZ: ${TIMEZONE:-Asia/Kolkata}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+    volumes: [n8n-data:/home/node/.n8n]
+    ports: ["127.0.0.1:5678:5678"]
+    depends_on:
+      app: { condition: service_started }
+      n8n-init: { condition: service_completed_successfully }
+
+  # Optional HTTPS reverse proxy for a server: docker compose --profile public up -d
+  proxy:
+    image: caddy:2-alpine
+    profiles: [public]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app]
+
+volumes:
+  db-data:
+  app-data:
+  n8n-data:
+  caddy-data:
