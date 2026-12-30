@@ -73,7 +73,7 @@ In WF10 replace `REPLACE_WITH_SPREADSHEET_ID` with the long ID from the sheet's 
 
 In n8n open each workflow you want and turn on **Active** (or **Publish**). Suggested order:
 
-1. WF15 (error alerts), WF04 (emails)
+1. WF04 (emails). WF15 (error alerts) needs no switch: it runs by itself when another workflow fails, and n8n will not let it be activated
 2. WF05, WF06 (publishing, after LinkedIn is connected)
 3. WF09, WF11 (lead scoring, reminders)
 4. WF01, WF02, WF03 (AI content, once you are happy with cost)

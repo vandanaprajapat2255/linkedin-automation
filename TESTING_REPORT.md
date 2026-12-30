@@ -22,6 +22,25 @@
 | 14 | Responsiveness | PASS | See browser section |
 | 15 | Security | PASS | Login, roles, CSRF header, rate limit, password hashing, path traversal, upload types, spreadsheet formulas, script injection |
 
-**Not tested:** n8n workflow execution (pending), Google Sheets and Drive, Docker, HTTPS deployment, backup restore, `INSTALL.bat` on a clean PC.
+## n8n workflows
+
+Run on this PC with n8n 1.123.113, in a separate throwaway copy, against a stand-in platform. Scheduled triggers were replaced with webhooks, so the timers themselves were not tested.
+
+| Workflow | Result |
+|---|---|
+| WF01, 02, 03, 09, 12, 14 | Ran and produced output (stand-in AI) |
+| WF08 | Valid enquiry saved, invalid one refused |
+| WF04 | Ran; emails marked failed because Gmail is not connected |
+| WF05, 06, 11 | Ran with nothing due, so no publishing or reminder happened through n8n |
+| WF07, 13, 16 | Correctly skipped (LinkedIn not connected, no published post) |
+| WF15 | Recorded the WF10 failure and queued an alert |
+| WF10 | Stopped at Google Sheets: no credential. Expected |
+| WF17 | No file to archive, so the Drive upload was not exercised |
+
+The real installation was then started once: dashboard and n8n both answered (about 80 seconds).
+
+**Known limit:** an email that fails to send stays marked failed and is not retried (weekly reports can be approved again).
+
+**Not tested:** Google Sheets and Drive, Docker, HTTPS deployment, backup restore, `INSTALL.bat` on a clean PC.
 
 **Not a penetration test.** Have one done before exposing the system to the internet.

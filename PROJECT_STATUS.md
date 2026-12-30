@@ -12,7 +12,7 @@ Updated: 2026-12-30. "COMPLETED" means built **and** tested. Anything needing a 
 | Carousel and branded images | COMPLETED | PDF and PNG made in browser |
 | Lead management, CRM, follow-ups | COMPLETED | Tested |
 | Analytics, CSV import, weekly report | COMPLETED | Tested with a stand-in LinkedIn |
-| n8n installation and workflow import | IN PROGRESS | 17 workflow files written |
+| n8n installation and workflow import | COMPLETED | 17 workflows imported on this PC, switched off; tested against a stand-in platform |
 | Live Claude AI | BLOCKED | Needs API key (paid usage) |
 | Live LinkedIn company page | BLOCKED | Needs app and LinkedIn approval |
 | Live LinkedIn personal posting | BLOCKED | Needs app keys |

@@ -8,3 +8,4 @@
 - Analytics, CSV import, weekly report.
 - Responsive dashboard, branded image and carousel maker.
 - 17 n8n workflows, Docker files, Windows install and start scripts, documentation.
+- Workflows executed in n8n and imported on this PC. Setup guide corrected: WF15 needs no activation.
